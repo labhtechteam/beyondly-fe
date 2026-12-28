@@ -1,5 +1,13 @@
-// Base URL of the Django API. Change this if the backend runs elsewhere.
-var BEYONDLY_API_BASE_URL = "http://127.0.0.1:8000/api";
+// Base URL of the Django API, chosen from the hostname the site is served on.
+var BEYONDLY_API_HOSTS = {
+  "beyondly.io": "https://api.beyondly.io",
+  "www.beyondly.io": "https://api.beyondly.io",
+  "staging.beyondly.io": "https://staging-api.beyondly.io",
+  "localhost": "http://localhost:8000",
+  "127.0.0.1": "http://localhost:8000"
+};
+var BEYONDLY_API_BASE_URL =
+  (BEYONDLY_API_HOSTS[window.location.hostname] || BEYONDLY_API_HOSTS["beyondly.io"]) + "/api";
 var BEYONDLY_TOKEN_STORAGE_KEY = "beyondly_access_token";
 
 // Reads the currently stored bearer token, or "" if the user is signed out.
