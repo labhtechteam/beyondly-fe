@@ -1,6 +1,5 @@
-var PHONE_COUNTRY_CODE = "+91";
-var PHONE_NUMBER_PATTERN = /^[6-9]\d{9}$/;
-var PAN_NUMBER_PATTERN = /^[A-Z]{5}\d{4}[A-Z]$/;
+var PHONE_NUMBER_PATTERN = /^\+91[6-9]\d{9}$/;
+var PAN_NAME_PATTERN = /^[A-Za-z][A-Za-z .'-]*$/;
 var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 var enteredPhoneNumber = "";
@@ -51,12 +50,6 @@ function maskPhoneNumber(phone) {
   return "•••• " + phone.slice(-4);
 }
 
-// Masks an email address, keeping the first letter and the domain visible.
-function maskEmailAddress(email) {
-  var parts = email.split("@");
-  return parts.length === 2 ? parts[0].charAt(0) + "•••@" + parts[1] : email;
-}
-
 // Routes the user to the right panel after a phone or email OTP is verified.
 function handleOtpVerified(accessToken, redirectTo) {
   setStoredAccessToken(accessToken);
@@ -65,7 +58,7 @@ function handleOtpVerified(accessToken, redirectTo) {
   if (redirectTo === "email_registration") {
     setSignupStepperProgress(2);
     showSignupPanel("#emailEntryPanel");
-  } else if (redirectTo === "pan_registration") {
+  } else if (redirectTo === "name_registration") {
     setSignupStepperProgress(3);
     showSignupPanel("#profilePanel");
   } else if (redirectTo === "homepage") {
@@ -78,12 +71,11 @@ function handleOtpVerified(accessToken, redirectTo) {
 // Step 1a: send an OTP to the entered phone number.
 function bindSendPhoneOtp() {
   $("#sendPhoneOtpBtn").on("click", function () {
-    var localNumber = $("#signupPhone").val().replace(/\D/g, "");
-    $("#signupPhoneError").toggle(!PHONE_NUMBER_PATTERN.test(localNumber));
-    if (!PHONE_NUMBER_PATTERN.test(localNumber)) {
+    var phoneNumber = $("#signupPhone").val().trim();
+    $("#signupPhoneError").toggle(!PHONE_NUMBER_PATTERN.test(phoneNumber));
+    if (!PHONE_NUMBER_PATTERN.test(phoneNumber)) {
       return;
     }
-    var phoneNumber = PHONE_COUNTRY_CODE + localNumber;
 
     hideSignupError();
     var $btn = $(this).prop("disabled", true);
@@ -143,7 +135,7 @@ function bindSendEmailOtp() {
     callBeyondlyApi("POST", "/user/email-otp/generate/", { body: { email: email } })
       .done(function () {
         enteredEmail = email;
-        $("#maskedEmailDisplay").text(maskEmailAddress(email));
+        $("#otpEmailDisplay").text(email);
         showSignupPanel("#emailOtpPanel");
       })
       .fail(function (jqXHR) {
@@ -177,6 +169,18 @@ function bindVerifyEmailOtp() {
       .always(function () {
         $btn.prop("disabled", false);
       });
+  });
+}
+
+// Step 2b → 2a: go back to the email field so the user can correct it.
+function bindEditEmail() {
+  $("#editEmailBtn").on("click", function () {
+    hideSignupError();
+    $("#emailOtpInput").val("");
+    $("#emailOtpError").hide();
+    $("#signupEmail").val(enteredEmail);
+    showSignupPanel("#emailEntryPanel");
+    $("#signupEmail").trigger("focus");
   });
 }
 
@@ -214,12 +218,12 @@ function bindResendButtons() {
 // Validates the profile form fields and shows inline errors.
 function validateProfileForm() {
   var isValid = true;
-  var pan = $("#profilePan").val().trim().toUpperCase();
+  var panName = $("#profilePanName").val().trim();
 
-  $("#profilePanError").hide();
+  $("#profilePanNameError").hide();
 
-  if (!PAN_NUMBER_PATTERN.test(pan)) {
-    $("#profilePanError").show();
+  if (!PAN_NAME_PATTERN.test(panName)) {
+    $("#profilePanNameError").show();
     isValid = false;
   }
 
@@ -256,7 +260,7 @@ function bindProfileFormSubmit() {
 
     hideSignupError();
     var body = {
-      pan_number: $("#profilePan").val().trim().toUpperCase(),
+      name_as_per_pan: $("#profilePanName").val().trim(),
     };
     var $submitBtn = $(this).find("button[type=submit]").prop("disabled", true);
 
@@ -283,6 +287,7 @@ $(function () {
   bindVerifyPhoneOtp();
   bindSendEmailOtp();
   bindVerifyEmailOtp();
+  bindEditEmail();
   bindResendButtons();
   bindProfileFormSubmit();
 });

@@ -88,11 +88,8 @@
           <p class="text-muted-custom mb-3">Enter your mobile number to receive a one-time verification code.</p>
           <div class="mb-3">
             <label class="form-label-custom" for="signupPhone">Mobile Number</label>
-            <div class="input-group phone-input-group">
-              <span class="input-group-text phone-country-code" id="signupPhonePrefix">+91</span>
-              <input type="tel" id="signupPhone" class="form-control form-control-custom" placeholder="9876543210" maxlength="10" inputmode="numeric" autocomplete="tel-national" aria-describedby="signupPhonePrefix" />
-            </div>
-            <div class="field-error" id="signupPhoneError">Enter a valid 10-digit Indian mobile number, e.g. 9876543210.</div>
+            <input type="tel" id="signupPhone" class="form-control form-control-custom" placeholder="+919876543210" />
+            <div class="field-error" id="signupPhoneError">Enter a valid Indian mobile number, e.g. +919876543210.</div>
           </div>
           <button type="button" class="btn btn-primary-custom w-100 mt-2" id="sendPhoneOtpBtn">Send Code</button>
         </div>
@@ -121,7 +118,10 @@
 
         <!-- Step 2b: Verify email OTP -->
         <div id="emailOtpPanel" class="d-none">
-          <p class="text-muted-custom mb-3">Enter the code sent to <span id="maskedEmailDisplay" class="text-white fw-semibold"></span></p>
+          <p class="text-muted-custom mb-3">
+            Enter the code sent to <span id="otpEmailDisplay" class="text-white fw-semibold"></span>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" id="editEmailBtn">Edit</button>
+          </p>
           <div class="mb-3">
             <input type="text" id="emailOtpInput" maxlength="8" class="form-control form-control-custom" placeholder="Enter code" />
             <div class="field-error" id="emailOtpError">Enter the code you received.</div>
@@ -132,13 +132,12 @@
 
         <!-- Step 3: Profile + broker registration -->
         <div id="profilePanel" class="d-none">
-          <p class="text-muted-custom mb-3">Your email is verified. Add your PAN to finish registration.</p>
+          <p class="text-muted-custom mb-3">Your email is verified. Add your name to finish registration.</p>
           <form id="profileForm" novalidate>
             <div class="mb-3">
-              <label class="form-label-custom" for="profilePan">PAN Number</label>
-              <input type="text" id="profilePan" maxlength="10" class="form-control form-control-custom" placeholder="ABCDE1234F" />
-              <div class="field-error" id="profilePanError">Enter a valid PAN, e.g. ABCDE1234F.</div>
-              <p class="text-muted-custom small mt-1 mb-0">We verify this against your legal name before your account is created.</p>
+              <label class="form-label-custom" for="profilePanName">Your name as per PAN card</label>
+              <input type="text" id="profilePanName" maxlength="128" autocomplete="name" class="form-control form-control-custom" placeholder="Full name as on your PAN card" />
+              <div class="field-error" id="profilePanNameError">Enter your name exactly as it appears on your PAN card.</div>
             </div>
             <button type="submit" class="btn btn-primary-custom w-100 mt-2">Create Account</button>
           </form>
